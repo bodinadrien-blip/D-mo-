@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Poker Solver Demo</title>
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg,#f9c58d,#f4a261,#e76f51);
+  padding: 30px;
+}
+
+.container {
+  display: flex;
+  gap: 40px;
+}
+
+.table {
+  width: 400px;
+  height: 250px;
+  background: #e9c46a;
+  border-radius: 150px;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.position {
+  position: absolute;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.position.active {
+  background: #e76f51;
+  color: white;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(13, 28px);
+  gap: 4px;
+}
+
+.cell {
+  width: 28px;
+  height: 28px;
+  font-size: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.raise { background:#e76f51;color:white; }
+.mix { background:#f4a261;color:black; }
+.fold { background:#f1f1f1;color:black; }
+
+.sidebar {
+  width: 250px;
+  background: #fff3e0;
+  padding: 20px;
+  border-radius: 10px;
+}
+select {
+  width: 100%;
+  margin-bottom: 15px;
+  padding: 5px;
+}
+</style>
+</head>
+<body>
+
+<h2>Poker Solver Demo</h2>
+
+<div class="container">
+
+<div>
+<div class="table" id="table"></div>
+<div class="grid" id="grid"></div>
+</div>
+
+<div class="sidebar">
+<label>Format</label>
+<select id="format">
+  <option value="6max">6-max</option>
+  <option value="8max">8-max</option>
+</select>
+
+<label>Stack</label>
+<select id="stack">
+  <option>10</option>
+  <option>20</option>
+  <option selected>50</option>
+  <option>100</option>
+</select>
+
+<h3 id="info"></h3>
+<p id="stats"></p>
+
+</div>
+</div>
+
+<script>
+
+const formats = {
+  "6max": ["UTG","HJ","CO","BTN","SB","BB"],
+  "8max": ["UTG","UTG+1","MP","HJ","CO","BTN","SB","BB"]
+}
+
+let state = {
+  format:"6max",
+  stack:50,
+  position:"BTN"
+}
+
+function randomAction(){
+  const r = Math.random()
+  if(r > 0.75) return "raise"
+  if(r > 0.6) return "mix"
+  return "fold"
+}
+
+function renderTable(){
+  const table = document.getElementById("table")
+  table.innerHTML=""
+  const positions = formats[state.format]
+
+  positions.forEach((pos,i)=>{
+    const btn = document.createElement("div")
+    btn.className="position"+(pos===state.position?" active":"")
+    btn.innerText=pos
+
+    const angle = (i/positions.length)*2*Math.PI
+    btn.style.top = (110+80*Math.sin(angle))+"px"
+    btn.style.left = (150+120*Math.cos(angle))+"px"
+
+    btn.onclick=()=>{
+      state.position=pos
+      update()
+    }
+    table.appendChild(btn)
+  })
+}
+
+function renderGrid(){
+  const grid = document.getElementById("grid")
+  grid.innerHTML=""
+  const ranks=["A","K","Q","J","T","9","8","7","6","5","4","3","2"]
+
+  for(let i=0;i<13;i++){
+    for(let j=0;j<13;j++){
+      const cell=document.createElement("div")
+      cell.className="cell"
+      const action=randomAction()
+      cell.classList.add(action)
+      cell.innerText = ranks[i]+ranks[j]
+      grid.appendChild(cell)
+    }
+  }
+}
+
+function updateStats(){
+  document.getElementById("info").innerText =
+    state.format+" - "+state.stack+"bb - "+state.position
+
+  document.getElementById("stats").innerText =
+    "Range dynamically generated for demo"
+}
+
+function update(){
+  renderTable()
+  renderGrid()
+  updateStats()
+}
+
+document.getElementById("format").onchange=(e)=>{
+  state.format=e.target.value
+  update()
+}
+
+document.getElementById("stack").onchange=(e)=>{
+  state.stack=e.target.value
+  update()
+}
+
+update()
+
+</script>
+
+</body>
+</html>
